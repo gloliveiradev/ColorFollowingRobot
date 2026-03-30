@@ -1,4 +1,5 @@
 #include "MotorController.h"
+#include "SensorReader.h"
 
 const uint8_t kLeftMotorSpeedPin = 5;
 const uint8_t kRightMotorSpeedPin = 6;
@@ -18,25 +19,30 @@ MotorController motorController(
     kLeftMotorDirectionPin,
     kRightMotorDirectionPin);
 
+SensorReader sensorReader(kLeftSensorPin, kRightSensorPin, kSensorThreshold);
+
 void setup() {
   motorController.begin();
+  sensorReader.begin();
 }
 
 void loop() {
-  const int leftSensorValue = analogRead(kLeftSensorPin);
-  const int rightSensorValue = analogRead(kRightSensorPin);
+  sensorReader.update();
 
-  if (leftSensorValue > kSensorThreshold && rightSensorValue > kSensorThreshold) {
+  const bool leftDetectsTarget = sensorReader.leftDetectsTarget();
+  const bool rightDetectsTarget = sensorReader.rightDetectsTarget();
+
+  if (leftDetectsTarget && rightDetectsTarget) {
     motorController.setSpeed(kForwardSpeed, kForwardSpeed);
     return;
   }
 
-  if (leftSensorValue <= kSensorThreshold && rightSensorValue > kSensorThreshold) {
+  if (!leftDetectsTarget && rightDetectsTarget) {
     motorController.setSpeed(0, kTurnSpeed);
     return;
   }
 
-  if (leftSensorValue > kSensorThreshold && rightSensorValue <= kSensorThreshold) {
+  if (leftDetectsTarget && !rightDetectsTarget) {
     motorController.setSpeed(kTurnSpeed, 0);
     return;
   }
