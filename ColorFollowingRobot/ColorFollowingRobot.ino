@@ -1,4 +1,5 @@
 #include "MotorController.h"
+#include "RobotController.h"
 #include "SensorReader.h"
 
 const uint8_t kLeftMotorSpeedPin = 5;
@@ -21,31 +22,16 @@ MotorController motorController(
 
 SensorReader sensorReader(kLeftSensorPin, kRightSensorPin, kSensorThreshold);
 
+RobotController robotController(
+    motorController,
+    sensorReader,
+    kForwardSpeed,
+    kTurnSpeed);
+
 void setup() {
-  motorController.begin();
-  sensorReader.begin();
+  robotController.begin();
 }
 
 void loop() {
-  sensorReader.update();
-
-  const bool leftDetectsTarget = sensorReader.leftDetectsTarget();
-  const bool rightDetectsTarget = sensorReader.rightDetectsTarget();
-
-  if (leftDetectsTarget && rightDetectsTarget) {
-    motorController.setSpeed(kForwardSpeed, kForwardSpeed);
-    return;
-  }
-
-  if (!leftDetectsTarget && rightDetectsTarget) {
-    motorController.setSpeed(0, kTurnSpeed);
-    return;
-  }
-
-  if (leftDetectsTarget && !rightDetectsTarget) {
-    motorController.setSpeed(kTurnSpeed, 0);
-    return;
-  }
-
-  motorController.stop();
+  robotController.update();
 }
