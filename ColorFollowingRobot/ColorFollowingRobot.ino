@@ -1,23 +1,25 @@
-const int kLeftMotorSpeedPin = 5;
-const int kRightMotorSpeedPin = 6;
-const int kLeftMotorDirectionPin = 7;
-const int kRightMotorDirectionPin = 8;
+#include "MotorController.h"
 
-const int kLeftSensorPin = A3;
-const int kRightSensorPin = A4;
+const uint8_t kLeftMotorSpeedPin = 5;
+const uint8_t kRightMotorSpeedPin = 6;
+const uint8_t kLeftMotorDirectionPin = 7;
+const uint8_t kRightMotorDirectionPin = 8;
+
+const uint8_t kLeftSensorPin = A3;
+const uint8_t kRightSensorPin = A4;
 
 const int kSensorThreshold = 700;
-const int kForwardSpeed = 130;
-const int kTurnSpeed = 150;
+const uint8_t kForwardSpeed = 130;
+const uint8_t kTurnSpeed = 150;
+
+MotorController motorController(
+    kLeftMotorSpeedPin,
+    kRightMotorSpeedPin,
+    kLeftMotorDirectionPin,
+    kRightMotorDirectionPin);
 
 void setup() {
-  pinMode(kLeftMotorSpeedPin, OUTPUT);
-  pinMode(kRightMotorSpeedPin, OUTPUT);
-  pinMode(kLeftMotorDirectionPin, OUTPUT);
-  pinMode(kRightMotorDirectionPin, OUTPUT);
-
-  digitalWrite(kLeftMotorDirectionPin, HIGH);
-  digitalWrite(kRightMotorDirectionPin, HIGH);
+  motorController.begin();
 }
 
 void loop() {
@@ -25,23 +27,19 @@ void loop() {
   const int rightSensorValue = analogRead(kRightSensorPin);
 
   if (leftSensorValue > kSensorThreshold && rightSensorValue > kSensorThreshold) {
-    analogWrite(kLeftMotorSpeedPin, kForwardSpeed);
-    analogWrite(kRightMotorSpeedPin, kForwardSpeed);
+    motorController.setSpeed(kForwardSpeed, kForwardSpeed);
     return;
   }
 
   if (leftSensorValue <= kSensorThreshold && rightSensorValue > kSensorThreshold) {
-    analogWrite(kLeftMotorSpeedPin, 0);
-    analogWrite(kRightMotorSpeedPin, kTurnSpeed);
+    motorController.setSpeed(0, kTurnSpeed);
     return;
   }
 
   if (leftSensorValue > kSensorThreshold && rightSensorValue <= kSensorThreshold) {
-    analogWrite(kLeftMotorSpeedPin, kTurnSpeed);
-    analogWrite(kRightMotorSpeedPin, 0);
+    motorController.setSpeed(kTurnSpeed, 0);
     return;
   }
 
-  analogWrite(kLeftMotorSpeedPin, 0);
-  analogWrite(kRightMotorSpeedPin, 0);
+  motorController.stop();
 }
