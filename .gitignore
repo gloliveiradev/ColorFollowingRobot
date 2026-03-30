@@ -1,0 +1,28 @@
+# Arduino and embedded build outputs
+*.d
+*.o
+*.obj
+*.elf
+*.hex
+*.eep
+*.map
+*.bin
+
+# Arduino generated files
+*.ino.cpp
+*.ino.cpp.d
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor and IDE metadata
+.vscode/
+.idea/
+*.code-workspace
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
